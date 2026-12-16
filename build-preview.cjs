@@ -11,5 +11,7 @@ const section=`<section class="section center" id="bons-cadeaux" style="backgrou
 html=html.replace('<section class="section center" id="contact">',section+'<section class="section center" id="contact">');
 fs.mkdirSync('public/test-paypal',{recursive:true});
 fs.writeFileSync('public/index.html',html);
-for(const f of ['index.html','checkout.js'])
-fs.copyFileSync('test-paypal/'+f,'public/test-paypal/'+f);
+let form=fs.readFileSync('test-paypal/index.html','utf8');
+form=form.replace('</style>',fs.readFileSync('gift-style.css','utf8')+'</style>');
+form=form.replace('<h1>','<a class="gift-back" href="/">← Retour au site</a><h1>');
+form=form.replace('</h1>','</h1><p class="gift-test">Bon cadeau — Mode test, aucun paiement réel</
