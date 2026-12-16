@@ -26,7 +26,7 @@ b.disabled=true;
 const o=JSON.parse(sessionStorage.getItem('test'));
 if(!o||o.orderId!==q.get('token'))throw Error('Commande introuvable');
 const d=await api('paypal-capture',o);if(!d.paid)throw Error('Non confirmé');
-m.textContent='Paiement fictif confirmé !';
+m.textContent=d.emailSent?'Paiement confirmé, PDF envoyé !':'Paiement confirmé, erreur envoi : '+(d.error||'En attente');
 sessionStorage.removeItem('test');
 }catch(e){m.textContent=e.message}})();
 }
