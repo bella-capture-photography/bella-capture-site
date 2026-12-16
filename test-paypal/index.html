@@ -1,66 +1,23 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bella Capture - Test PayPal</title>
 <style>
-body{background:#faf8f4;color:#40372e;font-family:Georgia;padding:25px}
+body{background:#faf8f4;color:#40372e;font:18px Georgia;padding:20px}
 main{max-width:480px;margin:auto;background:white;padding:25px;border-radius:12px}
-h1{text-align:center}
-label{display:block;margin-top:20px}
-select,button{box-sizing:border-box;width:100%;padding:14px;margin-top:8px;font-size:16px}
+select,button{box-sizing:border-box;width:100%;padding:14px;margin:10px 0 20px;font-size:16px}
 button{background:#40372e;color:white;border:0;border-radius:5px}
-#total{text-align:center;font-size:25px}
-</style>
-</head>
-<body>
-<main>
-<h1>Bella Capture</h1>
+h1{text-align:center}
+</style></head>
+<body><main><h1>Bella Capture</h1>
 <p>Test PayPal - Aucun achat réel.</p>
 <label>Type de séance</label>
-<select id="session">
-<option>Portrait</option>
-<option>Enfant</option>
-<option>Famille</option>
-<option>Grossesse</option>
-<option>Bébé</option>
-<option>Naissance</option>
-<option>Anniversaire en studio</option>
-<option>Bain de lait</option>
-<option>Smash Cake</option>
-<option>Séances à thème</option>
-</select>
+<select id="s"></select>
 <label>Formule</label>
-<select id="package">
-<option>Douceur</option>
-<option>Émotion</option>
-<option>Souvenir</option>
-</select>
-<p id="total">60 €</p>
-<button id="pay">Tester le paiement PayPal</button>
-<p id="result" role="status"></p>
+<select id="p"><option>Douceur</option><option>Émotion</option><option>Souvenir</option></select>
+<p id="t"></p>
+<button id="b" disabled>Tester le paiement PayPal</button>
+<p id="m">Chargement…</p>
 </main>
-<script>
-(function(){
-const rates = [
-[60,75,90],[65,80,95],[75,90,105],
-[80,95,110],[85,105,125],[100,125,150],
-[75,90,105],[85,105,125],[90,110,130],
-[65,80,120]
-];
-const s = document.getElementById('session');
-const p = document.getElementById('package');
-const b = document.getElementById('pay');
-const msg = document.getElementById('result');
-
-function update(){
-document.getElementById('total').textContent =
-rates[s.selectedIndex][p.selectedIndex] + ' €';
-}
-s.onchange = update;
-p.onchange = update;
-update();
-
-async function call(endpoint,body){
-const r = await fetch('/.netlify/functions/'+
+<script src="checkout.js"></script>
+</body></html>
