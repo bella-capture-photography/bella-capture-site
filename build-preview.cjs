@@ -6,5 +6,6 @@ f.mkdirSync(p+t,{recursive:true});
 f.writeFileSync(p+'index.html',h);
 let a=f.readFileSync(t+'index.html','utf8');
 a=a.replace('</style>',f.readFileSync('gift-style.css','utf8')+'</style>').replace('<h1>','<a class="gift-back" href="/">← Retour au site</a><h1>').replace('</h1>','</h1><p class="gift-test">Mode test — aucun paiement réel</p>');
+a=a.replace(/checkout\.js[^"']*/,'checkout.js?v='+Date.now());
 f.writeFileSync(p+t+'index.html',a);
 f.copyFileSync(t+'checkout.js',p+t+'checkout.js');
