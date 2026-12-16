@@ -1,1 +1,62 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bella Capture - Test PayPal</title>
+<style>
+body {
+  background:#faf8f4;
+  color:#40372e;
+  font-family:Georgia,serif;
+  padding:25px;
+}
+main {
+  max-width:480px;
+  margin:auto;
+  background:white;
+  padding:25px;
+  border-radius:12px;
+}
+h1 {text-align:center;}
+label {display:block;margin-top:20px;}
+select,button {
+  box-sizing:border-box;
+  width:100%;
+  padding:14px;
+  margin-top:8px;
+  font-size:16px;
+}
+button {
+  background:#40372e;
+  color:white;
+  border:0;
+  border-radius:5px;
+}
+#total {font-size:25px;text-align:center;}
+</style>
+</head>
+<body>
+<main>
+<h1>Bella Capture</h1>
+<p>Test PayPal - Aucun achat réel.</p>
+<label>Type de séance</label>
+<select id="session"></select>
+<label>Formule</label>
+<select id="package">
+<option>Douceur</option>
+<option>Émotion</option>
+<option>Souvenir</option>
+</select>
+<p id="total"></p>
+<button id="pay">Tester le paiement PayPal</button>
+<p id="status" role="status"></p>
+</main>
+<script>
+const rates = {
+  'Portrait':[60,75,90],
+  'Enfant':[65,80,95],
+  'Famille':[75,90,105],
+  'Grossesse':[80,95,110],
+  '
