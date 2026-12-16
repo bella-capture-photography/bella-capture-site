@@ -1,5 +1,5 @@
 [build]
-  command = "mkdir -p public/test-paypal && cp test-paypal/index.html test-paypal/checkout.js public/test-paypal/"
+  command = "node build-preview.cjs"
   publish = "public"
   functions = "netlify/functions"
 
