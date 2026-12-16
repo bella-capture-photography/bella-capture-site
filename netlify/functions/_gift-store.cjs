@@ -3,7 +3,6 @@ const {connectLambda,getStore}=await import('@netlify/blobs');
 connectLambda(event);
 return getStore({
 name:'bella-gifts-test',
-consistency:'strong',
 region:'eu-central-1'
 });
 };
