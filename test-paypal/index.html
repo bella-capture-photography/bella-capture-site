@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script defer src="/test-paypal/checkout.js?v=15"></script>
+<script defer src="/test-paypal/checkout.js?v=17"></script>
 <style>
 body{background:#faf8f4;color:#40372e;font:18px Georgia;padding:20px}
 input,select,textarea,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0 16px}
@@ -16,13 +16,16 @@ Nom de l'acheteur<input id="n" required>
 Pour<input id="r" required>
 De la part de<input id="g" required>
 Message<textarea id="w" maxlength="500"></textarea>
-E-mail acheteur<input id="e" type="email" required>
-Envoyer le bon cadeau à<select id="d" onchange="document.getElementById('dest').hidden=this.value==='acheteur'">
+E-mail acheteur<input id="e" required type="email">
+Envoyer le bon cadeau à
+<select id="d" onchange="document.getElementById('dest').style.display=this.value==='acheteur'?'none':'block'">
 <option value="acheteur">L'acheteur</option>
 <option value="beneficiaire">Le bénéficiaire</option>
 <option value="deux">Les deux</option>
 </select>
+<div id="dest" style="display:none">
 E-mail bénéficiaire<input id="re" type="email">
+</div>
 <p id="t"></p>
 <button type="button" id="b" disabled>Tester PayPal</button>
 <p id="m">Chargement…</p>
