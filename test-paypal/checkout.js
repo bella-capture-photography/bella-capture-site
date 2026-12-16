@@ -32,3 +32,23 @@ sessionStorage.removeItem('testId');
 }catch(e){m.textContent=e.message}})();
 }
 })();
+(()=>{
+const s=document.getElementById('s');
+const p=document.getElementById('p');
+const note=document.createElement('p');
+note.style.cssText='color:#91644d;font-size:15px;margin:-6px 0 20px';
+p.after(note);
+function update(){
+const theme=s.value==='Séances à thème';
+const label=theme?'Magie':'Émotion';
+p.options[1].textContent=label;
+p.options[1].value=label;
+const photos=theme?
+['8 photos','13 photos','20 photos + livre 20 × 20 cm']:
+['10 photos','15 photos','20 photos'];
+note.textContent=photos[p.selectedIndex]+' incluses';
+}
+s.addEventListener('change',update);
+p.addEventListener('change',update);
+update();
+})();
