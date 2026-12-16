@@ -17,7 +17,7 @@ Pour<input id="r" required>
 De la part de<input id="g" required>
 Message<textarea id="w" maxlength="500"></textarea>
 E-mail acheteur<input id="e" type="email" required>
-Envoyer à<select id="d">
+Envoyer le bon cadeau à<select id="d" onchange="document.getElementById('dest').hidden=this.value==='acheteur'">
 <option value="acheteur">L'acheteur</option>
 <option value="beneficiaire">Le bénéficiaire</option>
 <option value="deux">Les deux</option>
