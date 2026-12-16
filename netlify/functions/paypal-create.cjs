@@ -1,62 +1,48 @@
-const {validate,accessToken,reply} = require('./_shared.cjs');
-const {randomUUID} = require('node:crypto');
+const {validate,accessToken,reply}=require('./_shared.cjs');
+const {saveOrder}=require('./_gift-store.cjs');
+const {randomUUID}=require('node:crypto');
 
-exports.handler = async event => {
-  if (event.httpMethod !== 'POST')
-    return reply(405,{error:'Méthode interdite'});
+exports.handler=async event=>{
+if(event.httpMethod!=='POST')return reply(405,{error:'Méthode interdite'});
+try{
+if(process.env.PAYPAL_MODE!=='sandbox')throw Error('Mode test obligatoire');
+const o=JSON.parse(event.body||'{}');
+const amount=validate(o);
+if(o.giver&&(typeof o.giver!=='string'||o.giver.length>160))
+throw Error('Nom invalide');
+if(o.message&&typeof o.message!=='string')
+throw Error('Message invalide');
 
-  try {
-    const o = JSON.parse(event.body || '{}');
-    const amount = validate(o);
-    const {base,token} = await accessToken();
-    const origin = process.env.SITE_URL;
+const {base,token}=await accessToken();
+const origin=process.env.SITE_URL;
+const r=await fetch(base+'/v2/checkout/orders',{
+method:'POST',
+headers:{
+Authorization:'Bearer '+token,
+'Content-Type':'application/json',
+'PayPal-Request-Id':randomUUID()
+},
+body:JSON.stringify({
+intent:'CAPTURE',
+purchase_units:[{
+description:'Bella Capture - '+o.session+' - '+o.package,
+amount:{currency_code:'EUR',value:amount.toFixed(2)}
+}],
+payment_source:{paypal:{experience_context:{
+return_url:origin+'/?gift=success',
+cancel_url:origin+'/?gift=cancel',
+user_action:'PAY_NOW'
+}}}
+})
+});
+const d=await r.json();
+if(!r.ok)throw Error('Création du paiement impossible');
 
-    if (!origin || !/^https:\/\//.test(origin))
-      throw Error('Adresse du site non configurée');
+const approvalUrl=d.links?.find(x=>
+x.rel==='payer-action'||x.rel==='approve')?.href;
+if(!approvalUrl||!d.id)throw Error('Lien PayPal indisponible');
 
-    const response = await fetch(base + '/v2/checkout/orders', {
-      method:'POST',
-      headers:{
-        Authorization:'Bearer ' + token,
-        'Content-Type':'application/json',
-        'PayPal-Request-Id':randomUUID()
-      },
-      body:JSON.stringify({
-        intent:'CAPTURE',
-        purchase_units:[{
-          description:`Bella Capture — ${o.session} — ${o.package}`,
-          amount:{
-            currency_code:'EUR',
-            value:amount.toFixed(2)
-          }
-        }],
-        payment_source:{
-          paypal:{
-            experience_context:{
-              return_url:origin + '/?gift=success',
-              cancel_url:origin + '/?gift=cancel',
-              user_action:'PAY_NOW'
-            }
-          }
-        }
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok)
-      throw Error('Création du paiement impossible');
-
-    const approvalUrl = (data.links || []).find(
-      x => x.rel === 'payer-action' || x.rel === 'approve'
-    )?.href;
-
-    if (!approvalUrl)
-      throw Error('Lien PayPal indisponible');
-
-    return reply(200,{orderId:data.id,approvalUrl});
-
-  } catch(e) {
-    return reply(400,{error:e.message});
-  }
+await saveOrder(event,d.id,o,amount);
+return reply(200,{orderId:d.id,approvalUrl});
+}catch(e){return reply(400,{error:e.message})}
 };
