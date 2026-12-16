@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rétractation - Bella Capture</title>
+
+<style>
+body {
+  background: #faf8f4;
+  color: #40372e;
+  font-family: Georgia, serif;
+  padding: 20px;
+}
+main {
+  max-width: 550px;
+  margin: 30px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+}
+input, textarea, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 8px 0 20px;
+  border: 1px solid #dcd0c4;
+  border-radius: 8px;
+  font-size: 16px;
+}
+button {
+  background: #40372e;
+  color: white;
+  cursor: pointer;
+}
+h1 {
+  text-align: center;
+}
+a {
+  color: #40372e;
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>Bella Capture</h1>
+<h2>Demande de rétractation</h2>
+
+<p>Vous souhaitez exercer votre droit de rétractation ? Complétez les informations suivantes.</p>
+
+<form id="retractation">
+
+<label for="nom">Nom et prénom</label>
+<input id="nom" name="nom" required maxlength="150">
+
+<label for="email">Adresse e-mail</label>
+<input id="email" name="email" type="email" required maxlength="254">
+
+<label for="date">Date de commande</label>
+<input id="date" name="date" type="date" required>
+
+<label for="commande">Référence de commande ou numéro de transaction</label>
+<input id="commande" name="commande" maxlength="150">
+
+<label for="prestation">Prestation concernée</label>
+<textarea id="prestation" name="prestation" required maxlength="1000"></textarea>
+
+<button type="submit">Confirmer la rétractation</button>
+
+</form>
+
+<p id="message" role="status"></p>
+
+<p><a href="cgv.html">Consulter les CGV</a></p>
+<p><a href="./">Retour à l'accueil</a></p>
+
+</main>
+
+<script>
+const form = document.getElementById("retractation");
+const message = document.getElementById("message");
+const bouton = form.querySelector("button");
+
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+  bouton.disabled = true;
+  message.textContent = "Envoi en cours...";
+
+  try {
+    const response = await fetch("/.netlify/functions/retractation", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(
+        Object.fromEntries(new FormData(form))
+      )
+    });
+
+    if (!response.ok) throw new Error();
+
+    message.textContent = "Votre demande a bien été reçue. Un accusé de réception vous est envoyé par e-mail.";
+    form.reset();
+
+  } catch {
+    message.textContent = "L'envoi n'a pas pu être confirmé. Vous pouvez nous contacter à bellacapturee@gmail.com.";
+  } finally {
+    bouton.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
