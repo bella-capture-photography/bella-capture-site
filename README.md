@@ -4,3 +4,4 @@ Test PayPal Bella Capture
 test
 Test email
 Configuration webhook PayPal Sandbox
+Correction Webhook ID PayPal
