@@ -1,23 +1,22 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bella Capture - Test PayPal</title>
+<title>Bella Capture - Bon cadeau</title>
 <style>
 body{background:#faf8f4;color:#40372e;font:18px Georgia;padding:20px}
 main{max-width:480px;margin:auto;background:white;padding:25px;border-radius:12px}
-select,button{box-sizing:border-box;width:100%;padding:14px;margin:10px 0 20px;font-size:16px}
+input,select,textarea,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0 16px;font-size:16px}
 button{background:#40372e;color:white;border:0;border-radius:5px}
 h1{text-align:center}
 </style></head>
-<body><main><h1>Bella Capture</h1>
-<p>Test PayPal - Aucun achat réel.</p>
-<label>Type de séance</label>
-<select id="s"></select>
-<label>Formule</label>
-<select id="p"><option>Douceur</option><option>Émotion</option><option>Souvenir</option></select>
-<p id="t"></p>
-<button id="b" disabled>Tester le paiement PayPal</button>
-<p id="m">Chargement…</p>
-</main>
-<script src="checkout.js"></script>
-</body></html>
+<body><main>
+<h1>Bella Capture</h1>
+<p>Bon cadeau personnalisé - TEST</p>
+<form id="f">
+<label>Type de séance</label><select id="s"></select>
+<label>Formule</label><select id="p"><option>Douceur</option><option>Émotion</option><option>Souvenir</option></select>
+<label>Nom de l'acheteur</label><input id="n" required>
+<label>Pour</label><input id="r" required>
+<label>De la part de</label><input id="g" required>
+<label>Message personnalisé</label><textarea id="w" maxlength="500" rows="4"></textarea>
+<label>E-mail
