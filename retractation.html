@@ -6,15 +6,15 @@
 <title>Rétractation - Bella Capture</title>
 <style>
 *{box-sizing:border-box}
-body{background:#faf8f4;color:#40372e;font:17px Georgia;margin:0;padding:15px}
-main{max-width:650px;margin:auto;background:white;padding:18px;border-radius:18px}
-h1{text-align:center;font-size:28px}
+body{background:#faf8f4;color:#40372e;font:17px Georgia;margin:0;padding:12px}
+main{width:100%;max-width:650px;margin:auto;background:white;padding:16px;border-radius:18px;overflow-wrap:anywhere}
+h1{text-align:center;font-size:26px}
 label{display:block;margin-top:18px}
-input,textarea,button{width:100%;padding:12px;margin-top:7px;border:1px solid #d5ccc2;border-radius:8px;font-size:16px}
+input,textarea,button{width:100%;min-width:0;padding:12px;margin-top:7px;border:1px solid #d5ccc2;border-radius:8px;font-size:16px}
 button{background:#40372e;color:white;margin-top:20px}
 a{color:#785a44}
-#m{overflow-wrap:anywhere;line-height:1.5}
-#captcha{margin-top:20px}
+#m{line-height:1.5}
+#captcha{margin-top:20px;max-width:100%}
 </style>
 </head>
 <body>
@@ -65,10 +65,10 @@ const prod=location.hostname==='bella-capture-photography.netlify.app';
 let token='',widget=null;
 
 window.bcCaptcha=function(){
-security.textContent='Vérification anti-robot en cours…';
+security.textContent='Vérification en cours…';
 try{
 widget=turnstile.render('#captcha',{
-sitekey:'0x4AAAAAAG0xXMC_VOuBnQIl',
+sitekey:'0x4AAAAAAG05pf8pvTB0obJq',
 action:'retractation',
 size:'flexible',
 callback:function(t){
@@ -139,7 +139,10 @@ m.textContent='Réception non confirmée. Contactez-nous par e-mail.';
 }
 
 token='';
-if(prod&&widget!==null)turnstile.reset(widget);
+if(prod&&widget!==null){
+security.textContent='Nouvelle vérification…';
+turnstile.reset(widget);
+}
 b.disabled=false;
 };
 </script>
