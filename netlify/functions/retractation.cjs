@@ -82,6 +82,7 @@ Bella Capture Photography
             email: contact
           },
           to: [{email}],
+          ...(email.toLowerCase() !== contact ? {bcc: [{email: contact}]} : {}),
           replyTo: {email: contact},
           subject: "Bella Capture - Accusé de rétractation",
           textContent: texte
