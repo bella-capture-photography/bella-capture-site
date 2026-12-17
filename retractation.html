@@ -4,57 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rétractation - Bella Capture</title>
-
 <style>
 *{box-sizing:border-box}
-body{
-background:#faf8f4;
-color:#40372e;
-font:17px Georgia,serif;
-margin:0;
-padding:20px 12px
-}
-main{
-max-width:650px;
-margin:auto;
-background:white;
-padding:22px;
-border-radius:18px
-}
+body{background:#faf8f4;color:#40372e;font:17px Georgia;margin:0;padding:15px}
+main{max-width:650px;margin:auto;background:white;padding:18px;border-radius:18px}
 h1{text-align:center;font-size:28px}
 label{display:block;margin-top:18px}
-input,textarea,button{
-width:100%;
-padding:12px;
-margin-top:7px;
-border:1px solid #d5ccc2;
-border-radius:8px;
-font-size:16px
-}
-button{
-background:#40372e;
-color:white;
-cursor:pointer;
-margin-top:22px
-}
-button:disabled{opacity:.5}
+input,textarea,button{width:100%;padding:12px;margin-top:7px;border:1px solid #d5ccc2;border-radius:8px;font-size:16px}
+button{background:#40372e;color:white;margin-top:20px}
 a{color:#785a44}
 #m{overflow-wrap:anywhere;line-height:1.5}
-#captcha{margin-top:18px}
+#captcha{margin-top:20px}
 </style>
 </head>
-
 <body>
 <main>
-
 <h1>Exercer votre droit de rétractation</h1>
-
-<p>Complétez ce formulaire pour transmettre votre demande à Bella Capture Photography.</p>
-
 <form id="f">
 
 <label for="nom">Nom et prénom</label>
-<input id="nom" name="nom" maxlength="150" required>
+<input id="nom" name="nom" required maxlength="150">
 
 <label for="email">Adresse e-mail</label>
 <input id="email" name="email" type="email" maxlength="254" required>
@@ -62,119 +31,86 @@ a{color:#785a44}
 <label for="date">Date de commande</label>
 <input id="date" name="date" type="date" required>
 
-<label for="commande">Référence de commande ou numéro de transaction</label>
+<label for="commande">Référence de commande</label>
 <input id="commande" name="commande" maxlength="150">
 
 <label for="prestation">Prestation concernée</label>
-<textarea id="prestation" name="prestation" maxlength="1000" required></textarea>
+<textarea id="prestation" name="prestation" required maxlength="1000"></textarea>
 
 <div id="captcha"></div>
 
-<button id="b" type="submit" disabled>
-Confirmer la rétractation
-</button>
+<p id="security" role="status">Chargement de la vérification…</p>
 
-<p id="m" role="status" aria-live="polite"></p>
+<button id="b" type="submit">Confirmer la rétractation</button>
 
+<p id="m" role="status"></p>
 </form>
 
-<p>Vous pouvez également transmettre votre demande par e-mail :
+<p>Vous pouvez également adresser votre demande à
 <a href="mailto:bellacapturee@gmail.com">bellacapturee@gmail.com</a>.</p>
 
-<p style="font-size:13px">
-Les informations transmises sont utilisées pour traiter votre demande.
-La protection anti-robot est assurée par Cloudflare Turnstile.
-Consultez notre <a href="/confidentialite.html">politique de confidentialité</a>.
-</p>
+<p style="font-size:13px">Protection anti-robot Cloudflare.
+<a href="/confidentialite.html">Politique de confidentialité</a>.</p>
 
 <p><a href="/cgv.html">Consulter les CGV</a></p>
 <p><a href="/">Retour à l'accueil</a></p>
-
 </main>
 
 <script>
 const f=document.getElementById('f');
 const b=document.getElementById('b');
 const m=document.getElementById('m');
+const security=document.getElementById('security');
+const prod=location.hostname==='bella-capture-photography.netlify.app';
+let token='',widget=null;
 
-const production=location.hostname==='bella-capture-photography.netlify.app';
-
-let token='';
-let widget=null;
-let busy=false;
-let complete=false;
-
-function update(){
-b.disabled=busy||complete||(production&&!token);
-}
-
-if(production){
-
-const script=document.createElement('script');
-
-script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-
-script.onload=()=>{
-
-turnstile.ready(()=>{
-
+window.bcCaptcha=function(){
+security.textContent='Vérification anti-robot en cours…';
+try{
 widget=turnstile.render('#captcha',{
 sitekey:'0x4AAAAAAG0xXMC_VOuBnQIl',
 action:'retractation',
-theme:'light',
-
-callback:t=>{
+size:'flexible',
+callback:function(t){
 token=t;
-update();
+security.textContent='Vérification réussie.';
 },
-
-'expired-callback':()=>{
+'error-callback':function(code){
 token='';
-update();
+security.textContent='Erreur Cloudflare : '+code;
 },
-
-'error-callback':()=>{
+'expired-callback':function(){
 token='';
-m.textContent='Vérification indisponible. Vous pouvez nous contacter par e-mail.';
-update();
+security.textContent='Vérification expirée.';
 }
-
 });
-
-});
-
+}catch(e){
+security.textContent='Erreur de chargement : '+e.message;
+}
 };
 
-script.onerror=()=>{
-m.textContent='La protection anti-robot ne charge pas. Vous pouvez nous contacter par e-mail.';
-};
-
-document.head.appendChild(script);
-
+if(prod){
+const js=document.createElement('script');
+js.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=bcCaptcha';
+js.onerror=()=>security.textContent='Cloudflare ne charge pas.';
+document.head.appendChild(js);
 }else{
-
-m.textContent='Mode test';
-
-update();
-
+security.textContent='Mode test';
 }
 
 f.onsubmit=async e=>{
-
 e.preventDefault();
 
-if(busy||complete||(production&&!token))
+if(prod&&!token){
+m.textContent='Veuillez attendre la vérification anti-robot.';
 return;
+}
 
-busy=true;
-update();
-
-m.textContent='Envoi de votre demande…';
+b.disabled=true;
+m.textContent='Envoi en cours…';
 
 try{
-
 const data=Object.fromEntries(new FormData(f));
-
 data.token=token;
 
 const r=await fetch('/.netlify/functions/retractation',{
@@ -186,43 +122,26 @@ body:JSON.stringify(data)
 const d=await r.json();
 
 if(d.success){
-
-complete=true;
-
-m.textContent='Votre demande est enregistrée. Un accusé de réception vous a été envoyé par e-mail.';
-
+m.textContent='Demande enregistrée. Accusé de réception envoyé par e-mail.';
 f.reset();
-
-}else if(d.received){
-
-complete=true;
-
-m.textContent='Votre demande est enregistrée, mais son accusé de réception n’a pas pu être envoyé. Contactez-nous par e-mail avec cette référence : '+d.reference;
-
-}else{
-
-m.textContent=d.error||'Envoi non confirmé. Contactez-nous par e-mail.';
-
+return;
 }
 
-}catch{
+if(d.received){
+m.textContent='Demande enregistrée. E-mail à vérifier. Référence : '+d.reference;
+return;
+}
 
-m.textContent='Impossible de confirmer la réception. Veuillez nous contacter par e-mail.';
+m.textContent=d.error||'Erreur serveur '+r.status;
 
-}finally{
+}catch(e){
+m.textContent='Réception non confirmée. Contactez-nous par e-mail.';
+}
 
-busy=false;
 token='';
-
-if(production&&widget!==null&&!complete)
-turnstile.reset(widget);
-
-update();
-
-}
-
+if(prod&&widget!==null)turnstile.reset(widget);
+b.disabled=false;
 };
 </script>
-
 </body>
 </html>
