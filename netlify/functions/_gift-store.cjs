@@ -21,6 +21,9 @@ send:o.send,
 message:o.message||'',
 amount,
 status:'pending',
+cgvAccepted:o.cgvAccepted,
+cgvVersion:o.cgvVersion,
+cgvAcceptedAt:o.cgvAcceptedAt,
 createdAt:new Date().toISOString(),
 test:true
 },{onlyIfNew:true});
