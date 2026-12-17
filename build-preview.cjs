@@ -12,3 +12,4 @@ f.copyFileSync(t+'checkout.js',p+t+'checkout.js');
 f.copyFileSync('cgv.html',p+'cgv.html');
 f.copyFileSync('mentions-legales.html',p+'mentions-legales.html');
 f.copyFileSync('retractation.html',p+'retractation.html');
+f.copyFileSync('confidentialite.html',p+'confidentialite.html');
