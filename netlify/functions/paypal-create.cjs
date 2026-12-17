@@ -7,6 +7,12 @@ if(event.httpMethod!=='POST')return reply(405,{error:'Méthode interdite'});
 try{
 if(process.env.PAYPAL_MODE!=='sandbox')throw Error('Mode test obligatoire');
 const o=JSON.parse(event.body||'{}');
+
+if(o.cgvAccepted!==true || o.cgvVersion!=='2026-12-17')
+throw Error('Vous devez accepter les conditions générales de vente.');
+
+o.cgvAcceptedAt=new Date().toISOString();
+
 const amount=validate(o);
 if(o.giver&&(typeof o.giver!=='string'||o.giver.length>160))
 throw Error('Nom invalide');
@@ -43,6 +49,4 @@ x.rel==='payer-action'||x.rel==='approve')?.href;
 if(!approvalUrl||!d.id)throw Error('Lien PayPal indisponible');
 
 await saveOrder(event,d.id,o,amount);
-return reply(200,{orderId:d.id,approvalUrl});
-}catch(e){return reply(400,{error:e.message})}
-};
+return reply(200,{orderId
