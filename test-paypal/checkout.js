@@ -14,7 +14,7 @@ $('re').required=v('d')!=='acheteur';
 if(!$('f').reportValidity())return;
 b.disabled=true;m.textContent='Connexion…';
 try{
-const order={session:s.value,package:p.value,name:v('n'),giver:v('g'),recipient:v('r'),email:v('e'),send:v('d'),recipientEmail:v('re'),message:v('w')};
+const order={session:s.value,package:p.value,name:v('n'),giver:v('g'),recipient:v('r'),email:v('e'),send:v('d'),recipientEmail:v('re'),message:v('w'),cgvAccepted:$('acceptCGV').checked,cgvVersion:'2026-12-17'};;
 const d=await api('paypal-create',order),u=new URL(d.approvalUrl);
 if(u.protocol!=='https:'||!/(^|\.)sandbox\.paypal\.com$/.test(u.hostname))throw Error('Sandbox obligatoire');
 sessionStorage.setItem('testId',d.orderId);location.href=u.href;
