@@ -1,8 +1,10 @@
 const {randomUUID,createHash}=require('node:crypto');
 
 exports.handler=async event=>{
+
 const reply=(statusCode,body)=>({
-statusCode,headers:{'Content-Type':'application/json'},
+statusCode,
+headers:{'Content-Type':'application/json'},
 body:JSON.stringify(body)
 });
 
@@ -12,6 +14,7 @@ return reply(405,{error:'Méthode refusée'});
 let stage='Lecture du formulaire';
 
 try{
+
 const d=JSON.parse(event.body||'{}');
 const nom=String(d.nom||'').trim();
 const email=String(d.email||'').trim().toLowerCase();
@@ -31,7 +34,9 @@ return reply(400,{error:'Informations invalides'});
 let id=randomUUID();
 
 if(live){
+
 stage='Configuration Cloudflare';
+
 const secret=String(process.env.RETRACT_TURNSTILE_SECRET_V2||'').trim();
 const token=String(d.token||'').trim();
 
@@ -39,48 +44,61 @@ if(!secret||!token||token.length>2048)
 return reply(400,{error:'Vérification nécessaire'});
 
 stage='Connexion Cloudflare';
-const r=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
+
+const r=await fetch(
+'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+{
 method:'POST',
 body:new URLSearchParams({secret,response:token})
 });
 
-stage='Réponse Cloudflare';
 const v=await r.json();
 
 if(!r.ok||!v.success)
-return reply(400,{error:'Cloudflare : '+(v['error-codes']||[]).join(', ')});
+return reply(400,{error:'Vérification anti-robot invalide'});
 
-if(v.hostname!=='bella-capture-photography.netlify.app'||v.action!=='retractation')
+if(v.hostname!=='bella-capture-photography.netlify.app'||
+v.action!=='retractation')
 return reply(400,{error:'Vérification incorrecte'});
 
 id=createHash('sha256').update(token).digest('hex');
 
 }else if(email!==contact){
+
 return reply(403,{error:'Mode test'});
+
 }
 
 stage='Chargement du stockage';
+
 const {connectLambda,getStore}=await import('@netlify/blobs');
 
-stage='Connexion au stockage';
 connectLambda(event);
 
 const store=getStore({
 name:live?'bella-retractations-live':'bella-retractations-test',
 region:'eu-central-1',
-consistency:'strong'
+consistency:'eventual'
 });
 
 const reception=new Date();
-const demande={nom,email,date,commande,prestation,reception:reception.toISOString(),status:'received'};
+
+const demande={
+nom,email,date,commande,prestation,
+reception:reception.toISOString(),
+status:'received'
+};
 
 stage='Enregistrement de la demande';
-const saved=await store.setJSON('retractations/'+id,demande,{onlyIfNew:true});
+
+const saved=await store.setJSON(
+'retractations/'+id,
+demande,
+{onlyIfNew:true}
+);
 
 if(!saved.modified)
 return reply(409,{error:'Demande déjà enregistrée'});
-
-stage='Préparation du mail';
 
 const texte=`Bonjour ${nom},
 
@@ -97,9 +115,15 @@ Sandra - Bella Capture Photography`;
 stage='Envoi Brevo';
 
 try{
-const r=await fetch('https://api.brevo.com/v3/smtp/email',{
+
+const r=await fetch(
+'https://api.brevo.com/v3/smtp/email',
+{
 method:'POST',
-headers:{'api-key':process.env.BREVO_API_KEY,'Content-Type':'application/json'},
+headers:{
+'api-key':process.env.BREVO_API_KEY,
+'Content-Type':'application/json'
+},
 body:JSON.stringify({
 sender:{name:'Bella Capture',email:contact},
 to:[{email}],
@@ -112,16 +136,31 @@ textContent:texte
 
 if(!r.ok)throw Error('Brevo');
 
-await store.setJSON('retractations/'+id,{...demande,status:'sent'});
+await store.setJSON(
+'retractations/'+id,
+{...demande,status:'sent'}
+);
 
 return reply(200,{success:true,reference:id});
 
 }catch{
-return reply(502,{received:true,reference:id,error:'E-mail non confirmé'});
+
+return reply(502,{
+received:true,
+reference:id,
+error:'E-mail non confirmé'
+});
+
 }
 
 }catch(e){
+
 console.error('RETRACT',stage,e.name);
-return reply(500,{error:'Erreur à cette étape : '+stage});
+
+return reply(500,{
+error:'Erreur à cette étape : '+stage
+});
+
 }
+
 };
