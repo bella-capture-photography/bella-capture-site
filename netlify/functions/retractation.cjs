@@ -11,6 +11,9 @@ return reply(405,{error:'Méthode refusée'});
 
 try{
 
+if((event.body||'').length>12000)
+return reply(400,{error:'Demande trop longue'});
+
 const d=JSON.parse(event.body||'{}');
 const nom=String(d.nom||'').trim();
 const email=String(d.email||'').trim().toLowerCase();
@@ -31,12 +34,17 @@ let id=randomUUID();
 
 if(live){
 
-const secret=String(process.env.RETRACT_TURNSTILE_SECRET||'').trim();
+const secret=String(process.env.RETRACT_TURNSTILE_SECRET_V2||'').trim();
 const token=String(d.token||'').trim();
 
-if(!secret)return reply(503,{error:'Clé secrète absente'});
+if(!secret)
+return reply(503,{error:'Nouvelle clé secrète absente'});
+
+if(secret==='0x4AAAAAAG05pf8pvTB0obJq')
+return reply(503,{error:'Clé publique utilisée à la place du secret'});
+
 if(!token||token.length>2048)
-return reply(400,{error:'Jeton Cloudflare absent ou invalide'});
+return reply(400,{error:'Vérification nécessaire'});
 
 const r=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
 method:'POST',
@@ -45,16 +53,13 @@ body:new URLSearchParams({secret,response:token})
 
 const v=await r.json();
 
-console.log('CF',r.status,v.success,v.hostname,v.action,v['error-codes']);
+console.log('CF2',r.status,v.success,v.hostname,v.action,v['error-codes']);
 
 if(!r.ok||!v.success)
-return reply(400,{error:'Cloudflare : '+(v['error-codes']||[]).join(', ')});
+return reply(400,{error:'Cloudflare V2 : '+(v['error-codes']||[]).join(', ')});
 
-if(v.hostname!=='bella-capture-photography.netlify.app')
-return reply(400,{error:'Domaine Cloudflare incorrect'});
-
-if(v.action!=='retractation')
-return reply(400,{error:'Action Cloudflare incorrecte'});
+if(v.hostname!=='bella-capture-photography.netlify.app'||v.action!=='retractation')
+return reply(400,{error:'Vérification incorrecte'});
 
 id=createHash('sha256').update(token).digest('hex');
 
