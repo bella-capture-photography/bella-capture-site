@@ -1,124 +1,110 @@
-const {validate,accessToken,reply}=require('./_shared.cjs');
+const {validate,accessToken,reply,getMode,siteUrl,webhookId}=require('./_shared.cjs');
 const {saveOrder}=require('./_gift-store.cjs');
 const {randomUUID}=require('node:crypto');
+const terms=require('../gift-terms.cjs');
 
-exports.handler=async(event)=>{
+exports.handler=async event=>{
+if(event.httpMethod!=='POST')
+return reply(405,{error:'Méthode interdite'});
 
-  if(event.httpMethod!=='POST'){
-    return reply(405,{error:'Méthode interdite'});
-  }
+let stage='Configuration';
 
-  let stage='initialisation';
+try{
+const mode=getMode();
+const test=mode==='sandbox';
 
-  try{
+if(!process.env.BREVO_API_KEY||!webhookId())
+throw Error('Configuration incomplète');
 
-    console.log('BC : début de commande');
+stage='Formulaire';
+const o=JSON.parse(event.body||'{}');
 
-    if(process.env.PAYPAL_MODE!=='sandbox'){
-      throw Error('Mode test obligatoire');
-    }
+if(o.cgvAccepted!==true||o.cgvVersion!==terms.version)
+throw Error('Vous devez accepter les CGV');
 
-    stage='validation du formulaire';
+const amount=validate(o);
 
-    const o=JSON.parse(event.body||'{}');
+if(typeof o.giver!=='string'||!o.giver.trim()||o.giver.length>160)
+throw Error('Nom invalide');
 
-    if(o.cgvAccepted!==true||o.cgvVersion!=='2026-12-17'){
-      throw Error('Vous devez accepter les conditions générales de vente.');
-    }
+if(test){
+const norm=s=>String(s||'').trim().toLowerCase();
+const allowed=(process.env.GIFT_TEST_EMAILS||'').split(',').map(norm);
+const targets=[o.email];
 
-    o.cgvAcceptedAt=new Date().toISOString();
+if(o.send!=='acheteur')
+targets.push(o.recipientEmail);
 
-    const amount=validate(o);
+if(targets.some(e=>!allowed.includes(norm(e))))
+throw Error('Adresse non autorisée pour le test');
+}
 
-    if(o.giver&&(typeof o.giver!=='string'||o.giver.length>160)){
-      throw Error('Nom invalide');
-    }
+stage='Authentification PayPal';
+const {base,token}=await accessToken();
 
-    if(o.message&&typeof o.message!=='string'){
-      throw Error('Message invalide');
-    }
+const origin=siteUrl().replace(/\/+$/,'');
 
-    console.log('BC : formulaire validé');
+stage='Création du paiement';
 
-    stage='authentification PayPal';
+const r=await fetch(base+'/v2/checkout/orders',{
+method:'POST',
+headers:{
+Authorization:'Bearer '+token,
+'Content-Type':'application/json',
+'PayPal-Request-Id':randomUUID()
+},
+body:JSON.stringify({
+intent:'CAPTURE',
+purchase_units:[{
+description:'Bella Capture - '+o.session+' - '+o.package,
+amount:{
+currency_code:'EUR',
+value:amount.toFixed(2)
+}
+}],
+payment_source:{
+paypal:{
+experience_context:{
+brand_name:'Bella Capture Photography',
+locale:'fr-FR',
+shipping_preference:'NO_SHIPPING',
+return_url:origin+'/?gift=success',
+cancel_url:origin+'/?gift=cancel',
+user_action:'PAY_NOW'
+}
+}
+}
+})
+});
 
-    const {base,token}=await accessToken();
+const d=await r.json();
 
-    console.log('BC : authentification réussie');
+if(!r.ok||!d.id)
+throw Error('Création du paiement impossible');
 
-    stage='création de la commande PayPal';
+const approvalUrl=d.links?.find(x=>
+x.rel==='payer-action'||x.rel==='approve')?.href;
 
-    const origin=process.env.SITE_URL;
+if(!approvalUrl)
+throw Error('Lien PayPal indisponible');
 
-    const purchase={
-      intent:'CAPTURE',
-      purchase_units:[{
-        description:'Bella Capture - '+o.session+' - '+o.package,
-        amount:{
-          currency_code:'EUR',
-          value:amount.toFixed(2)
-        }
-      }],
-      payment_source:{
-        paypal:{
-          experience_context:{
-            return_url:origin+'/?gift=success',
-            cancel_url:origin+'/?gift=cancel',
-            user_action:'PAY_NOW'
-          }
-        }
-      }
-    };
+const u=new URL(approvalUrl);
 
-    const r=await fetch(base+'/v2/checkout/orders',{
-      method:'POST',
-      headers:{
-        Authorization:'Bearer '+token,
-        'Content-Type':'application/json',
-        'PayPal-Request-Id':randomUUID()
-      },
-      body:JSON.stringify(purchase)
-    });
+const valid=test?
+/(^|\.)sandbox\.paypal\.com$/.test(u.hostname):
+['paypal.com','www.paypal.com'].includes(u.hostname);
 
-    console.log('BC : réponse PayPal '+r.status);
+if(u.protocol!=='https:'||!valid)
+throw Error('Lien PayPal invalide');
 
-    const d=await r.json();
+stage='Sauvegarde';
 
-    if(!r.ok){
-      throw Error('Création du paiement impossible');
-    }
+await saveOrder(event,d.id,o,amount);
 
-    const approvalUrl=d.links?.find(x=>
-      x.rel==='payer-action'||x.rel==='approve'
-    )?.href;
+return reply(200,{orderId:d.id,approvalUrl});
 
-    if(!approvalUrl||!d.id){
-      throw Error('Lien PayPal indisponible');
-    }
-
-    stage='sauvegarde de la commande et des CGV';
-
-    console.log('BC : début sauvegarde');
-
-    await saveOrder(event,d.id,o,amount);
-
-    console.log('BC : sauvegarde réussie');
-
-    stage='redirection';
-
-    return reply(200,{
-      orderId:d.id,
-      approvalUrl
-    });
-
-  }catch(e){
-
-    console.error('BC : échec à l’étape '+stage);
-
-    return reply(400,{
-      error:'Étape : '+stage+' - '+(e.message||'Erreur inconnue')
-    });
-
-  }
-
+}catch(e){
+console.error('BC : échec - '+stage);
+return reply(400,{error:stage+' : '+e.message});
+}
 };
