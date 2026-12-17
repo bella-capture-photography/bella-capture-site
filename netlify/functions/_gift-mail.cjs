@@ -31,4 +31,6 @@ body:JSON.stringify({sender:{name:'Bella Capture Photography',email},replyTo:{em
 });
 
 if(!r.ok)throw Error('Envoi Brevo impossible : '+r.status);
-const d
+const d=await r.json();
+return {messageId:d.messageId};
+};
