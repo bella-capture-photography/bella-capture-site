@@ -9,3 +9,6 @@ a=a.replace('</style>',f.readFileSync('gift-style.css','utf8')+'</style>').repla
 a=a.replace(/checkout\.js[^"']*/,'checkout.js?v='+Date.now());
 f.writeFileSync(p+t+'index.html',a);
 f.copyFileSync(t+'checkout.js',p+t+'checkout.js');
+f.copyFileSync('cgv.html',p+'cgv.html');
+f.copyFileSync('mentions-legales.html',p+'mentions-legales.html');
+f.copyFileSync('retractation.html',p+'retractation.html');
