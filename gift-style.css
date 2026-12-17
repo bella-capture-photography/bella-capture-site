@@ -1,0 +1,12 @@
+body{margin:0;padding:24px 18px 50px;background:linear-gradient(135deg,#fffaf4,#f1dfd3);color:#4b3027;font:17px Georgia,serif}
+h1{text-align:center;font-size:clamp(32px,7vw,48px);font-weight:normal;margin:24px 0}
+form{max-width:560px;margin:auto;padding:28px;background:#fffdf9;border:1px solid #e8d5c8;border-radius:20px;box-shadow:0 12px 35px #68463318}
+input,select,textarea{font:16px Arial,sans-serif;color:#4b3027;background:#fff;border:1px solid #d5b9aa;border-radius:8px;min-height:48px}
+input:focus,select:focus,textarea:focus{outline:2px solid #a76b55;outline-offset:2px}
+button{background:#a76b55;color:white;border-radius:30px;min-height:52px;font:600 16px Arial,sans-serif}
+button:disabled{opacity:.55}
+#t{text-align:center;font-size:32px;color:#693f2f}
+#m{text-align:center;line-height:1.5}
+.gift-back{display:block;color:#a76b55;text-decoration:none;text-align:center}
+.gift-test{text-align:center;font-size:14px;color:#796557}
+@media(max-width:480px){form{padding:21px}}

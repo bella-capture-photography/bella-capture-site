@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politique de confidentialité - Bella Capture</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#faf8f4;
+  color:#40372e;
+  font:17px/1.7 Georgia,serif;
+  padding:20px;
+}
+main{
+  max-width:800px;
+  margin:20px auto;
+  background:white;
+  padding:25px;
+  border-radius:20px;
+  overflow-wrap:anywhere;
+}
+h1{text-align:center}
+h2{font-size:21px}
+a{color:#40372e}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Bella Capture</h1>
+<h2>Politique de confidentialité</h2>
+
+<h2>1. Responsable du traitement</h2>
+<p>Sandra Gallet, exerçant sous le nom Bella Capture Photography, est responsable du traitement des données personnelles.</p>
+<p>Contact : bellacapturee@gmail.com</p>
+
+<h2>2. Données collectées</h2>
+<p>Les données
