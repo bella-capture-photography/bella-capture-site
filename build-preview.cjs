@@ -10,6 +10,11 @@ let h=r('index.html').replace('</nav>','<a href="#bons-cadeaux">Bons cadeaux</a>
 h=h.replace(/<a\b[^>]*id="featuredLink"[^>]*>[\s\S]*?<\/a>/,`<p>Pour connaître les disponibilités et réserver votre séance, contactez-moi.</p>
 <a class="btn" href="#contact">Réserver ma séance ♡</a>
 <a id="featuredLink" href="#portfolio" hidden></a>`);
+const photo=h.match(/"8288"\s*:\s*"(data:image\/[^"]+)"/)?.[1];
+
+if(photo){
+h=h.replace(/<div class="wow-main"><img\b[^>]*>/,'<div class="wow-main"><img alt="Portrait dans les fleurs - Bella Capture" src="'+photo+'"/>');
+}
 const css=`<style>
 #actualite{padding:40px 4%;background:#faf4ed}
 #actualite .featured-inner{
