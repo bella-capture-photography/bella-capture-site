@@ -4,17 +4,20 @@ const t=prod?'bons-cadeaux/':s,m=live?'live':prod?'disabled':'sandbox';
 const n=live?'':prod?'Commandes bientôt disponibles':'Mode test — aucun paiement réel';
 const r=x=>f.readFileSync(x,'utf8'),w=(x,h)=>f.writeFileSync(p+x,h);
 const pages=['mentions-legales','cgv','confidentialite','retractation'],labels=['Mentions légales','CGV','Confidentialité','Rétractation'];
+
 f.mkdirSync(p+t,{recursive:true});
+
 let h=r('index.html').replace('</nav>','<a href="#bons-cadeaux">Bons cadeaux</a></nav>');
 
 h=h.replace(/<a\b[^>]*id="featuredLink"[^>]*>[\s\S]*?<\/a>/,`<p>Pour connaître les disponibilités et réserver votre séance, contactez-moi.</p>
 <a class="btn" href="#contact">Réserver ma séance ♡</a>
 <a id="featuredLink" href="#portfolio" hidden></a>`);
-h=h.replace(/<div class="wow-main"><img\b[^>]*>/,'<div class="wow-main"><img alt="Portrait dans les fleurs" src="/file_00000000d3188210a3d350f8b0acccb8.png"/>');
-h=h.replace(/<div class="wow-main"><img\b[^>]*>/,'<div class="wow-main"><img alt="Portrait dans les fleurs - Bella Capture" src="'+photo+'"/>');
-}
+
 const css=`<style>
-#actualite{padding:40px 4%;background:#faf4ed}
+#actualite{
+padding:40px 4%;
+background:#faf4ed
+}
 #actualite .featured-inner{
 display:grid;
 grid-template-columns:58% 42%;
@@ -60,9 +63,18 @@ background:#9e4e53;
 color:white
 }
 @media(max-width:760px){
-#actualite .featured-inner{grid-template-columns:1fr}
-#actualite .featured-photo{height:auto;min-height:0;max-height:none}
-#actualite .featured-copy{margin:-18px 14px 14px;padding:25px 15px}
+#actualite .featured-inner{
+grid-template-columns:1fr
+}
+#actualite .featured-photo{
+height:auto;
+min-height:0;
+max-height:none
+}
+#actualite .featured-copy{
+margin:-18px 14px 14px;
+padding:25px 15px
+}
 }
 #bons-cadeaux{
 text-align:center;
@@ -85,7 +97,9 @@ text-decoration:none;
 padding:14px 27px;
 border-radius:35px
 }
-.bc-gift-btn:hover{background:#694335}
+.bc-gift-btn:hover{
+background:#694335
+}
 @keyframes giftFloat{
 50%{transform:translateY(-10px)}
 }
@@ -93,7 +107,6 @@ border-radius:35px
 .bc-gift{animation:none}
 }
 </style>`;
-
 const gift=`<section id="bons-cadeaux">
 <p style="font-size:12px;letter-spacing:2px">BELLA CAPTURE · UNE ATTENTION QUI RESTE</p>
 <h2 style="font-size:clamp(32px,5vw,58px);color:#6b453a">Offrez des souvenirs ♡</h2>
@@ -105,29 +118,60 @@ const gift=`<section id="bons-cadeaux">
 </section>`;
 
 const mark='<section class="section" id="portfolio">';
-if(!h.includes(mark))throw Error('Portfolio introuvable');
+
+if(!h.includes(mark))
+throw Error('Portfolio introuvable');
 
 h=h.replace('</head>',css+'</head>').replace(mark,gift+mark);
 
 h=h.replace('</body>',`<div style="text-align:center;padding:25px">${pages.map((x,i)=>`<a style="margin:8px;color:#40372e" href="/${x}.html">${labels[i]}</a>`).join(' ')}</div></body>`);
-h=h.replace(/(<div[^>]*class="wow-main"[^>]*>\s*)<img[^>]*>/i,'$1<img src="/file_00000000d3188210a3d350f8b0acccb8.png" alt="Portrait Bella Capture"/>');
+
+const hero=/(<div[^>]*class="wow-main"[^>]*>\s*)<img[^>]*>/i;
+
+if(!hero.test(h))
+throw Error('Photo principale introuvable');
+
+h=h.replace(hero,'$1<img src="/file_00000000d3188210a3d350f8b0acccb8.png" alt="Portrait Bella Capture"/>');
 
 w('index.html',h);
 
-let a=r(s+'index.html').replace('<html lang="fr">',`<html lang="fr" data-payment-mode="${m}">`).replace('</style>',r('gift-style.css')+'</style>').replace('<h1>','<a class="gift-back" href="/">← Retour au site</a><h1>').replace('</h1>',`</h1><p class="gift-test">${n}</p>`).replace(/(?:\/test-paypal\/)?checkout\.js[^"']*/,'/'+t+'checkout.js?v='+Date.now());
+let a=r(s+'index.html')
+.replace('<html lang="fr">',`<html lang="fr" data-payment-mode="${m}">`)
+.replace('</style>',r('gift-style.css')+'</style>')
+.replace('<h1>','<a class="gift-back" href="/">← Retour au site</a><h1>')
+.replace('</h1>',`</h1><p class="gift-test">${n}</p>`)
+.replace(/(?:\/test-paypal\/)?checkout\.js[^"']*/,'/'+t+'checkout.js?v='+Date.now());
 
 w(t+'index.html',a);
+
 f.copyFileSync(s+'checkout.js',p+t+'checkout.js');
 
-for(const x of pages)w(x+'.html',r(x+'.html'));
+for(const x of pages)
+w(x+'.html',r(x+'.html'));
 
-if(prod)f.rmSync(p+'_headers',{force:true});
-else w('_headers','/*\n  X-Robots-Tag: noindex, nofollow\n');
+if(prod)
+f.rmSync(p+'_headers',{force:true});
+else
+w('_headers','/*\n  X-Robots-Tag: noindex, nofollow\n');
 
-f.writeFileSync('netlify/gift-terms.cjs','module.exports='+JSON.stringify({version:'2026-12-17',html:r('cgv.html')})+';');
+f.writeFileSync(
+'netlify/gift-terms.cjs',
+'module.exports='+JSON.stringify({
+version:'2026-12-17',
+html:r('cgv.html')
+})+';'
+);
 
-for(const x of [...f.readdirSync('netlify/functions',{recursive:true}).filter(x=>/\.(cjs|js|mjs)$/.test(x)).map(x=>'netlify/functions/'+x),'netlify/gift-terms.cjs',s+'checkout.js']){
-require('node:child_process').execFileSync(process.execPath,['--check',x],{stdio:'inherit'});
+for(const x of [
+...f.readdirSync('netlify/functions',{recursive:true})
+.filter(x=>/\.(cjs|js|mjs)$/.test(x))
+.map(x=>'netlify/functions/'+x),
+'netlify/gift-terms.cjs',
+s+'checkout.js'
+]){
+require('node:child_process').execFileSync(
+process.execPath,['--check',x],{stdio:'inherit'}
+);
 }
 
 console.log('BC OK',m);
