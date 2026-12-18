@@ -123,6 +123,122 @@ white-space:normal;
 letter-spacing:2px;
 }
 }
+.hero{
+background:linear-gradient(125deg,#fff9f0,#f5e3d5)!important;
+}
+.hero:before{
+display:none;
+}
+.wow-hero{
+display:grid;
+grid-template-columns:minmax(0,45fr) minmax(0,55fr);
+min-height:0;
+padding:55px 6% 85px;
+background:transparent!important;
+align-items:center;
+}
+.wow-photos{
+grid-column:2;
+grid-row:1;
+width:100%;
+max-width:none;
+height:auto;
+aspect-ratio:1;
+filter:none;
+isolation:isolate;
+}
+.wow-photos:before{
+content:'';
+position:absolute;
+inset:-12px 12px 0 -12px;
+background:#edc4b0;
+border-radius:24px;
+transform:rotate(3deg);
+}
+.wow-photos .wow-main{
+inset:auto!important;
+width:100%;
+height:100%;
+margin:0;
+border-radius:24px;
+box-shadow:0 20px 50px #70452d22;
+}
+.wow-photos .wow-main img{
+object-fit:contain!important;
+object-position:center!important;
+}
+.wow-copy{
+grid-column:1;
+grid-row:1;
+width:calc(100% + 45px);
+max-width:none;
+margin:0;
+padding:40px 32px;
+text-align:left;
+border-radius:24px;
+background:linear-gradient(135deg,#fffaf3,#faf0e3)!important;
+box-shadow:0 16px 40px #70452d15;
+}
+.wow-copy .wow-script{
+font-size:clamp(40px,6vw,105px)!important;
+white-space:nowrap;
+}
+.wow-copy p{
+margin:15px 0;
+}
+.wow-copy .wow-flourish{
+font-size:32px;
+margin:15px 0;
+}
+.wow-photos,.wow-copy{
+animation:bcArrival .9s ease both;
+}
+@keyframes bcArrival{
+from{opacity:0;transform:translateY(15px)}
+to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:850px){
+.wow-hero{
+display:flex;
+flex-direction:column;
+padding:25px 6% 80px;
+gap:22px;
+}
+.wow-photos{
+width:100%;
+max-width:560px;
+height:auto;
+aspect-ratio:1;
+}
+.wow-photos:before{
+inset:5px -5px -5px 5px;
+transform:none;
+}
+.wow-copy{
+width:100%;
+max-width:560px;
+margin:0;
+padding:25px 12px 35px;
+text-align:center;
+}
+.wow-copy .wow-script{
+font-size:clamp(25px,11vw,70px)!important;
+}
+.wow-copy p{
+margin:15px auto;
+}
+.wow-copy .wow-kicker{
+white-space:normal;
+}
+.wow-copy .wow-subbrand{
+letter-spacing:3px;
+}
+}
+@media(prefers-reduced-motion:reduce){
+.wow-photos,.wow-copy{
+animation:none;
+}
+}
 </style>`;
 const gift=`<section id="bons-cadeaux">
 <p style="font-size:12px;letter-spacing:2px">BELLA CAPTURE · UNE ATTENTION QUI RESTE</p>
