@@ -14,6 +14,70 @@ const gift=`<section id="bons-cadeaux" style="text-align:center;padding:65px 20p
 .bc-gift-btn:hover{background:#694335}
 @media(prefers-reduced-motion:reduce){.bc-gift{animation:none}}
 </style>
+#actualite{
+padding:40px 4%;
+background:#faf4ed
+}
+#actualite .featured-inner{
+display:grid;
+grid-template-columns:58% 42%;
+gap:0;
+align-items:stretch;
+background:#38251e;
+border-radius:8px;
+overflow:hidden
+}
+#actualite .featured-photo{
+width:100%;
+height:100%;
+min-height:440px;
+object-fit:cover;
+object-position:center
+}
+#actualite .featured-copy{
+position:relative;
+z-index:1;
+align-self:center;
+margin:25px 22px 25px -25px;
+padding:35px 20px;
+background:linear-gradient(145deg,#fff8eb,#f3e5d4);
+border:3px double #c5a27c;
+box-shadow:0 12px 30px #0003;
+text-align:center
+}
+#actualite .eyebrow{
+display:inline-block;
+background:#9e4e53;
+color:white;
+padding:13px 22px;
+font-size:13px;
+font-weight:bold;
+letter-spacing:2px;
+clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)
+}
+#actualite h2{
+font-size:clamp(28px,3.8vw,48px);
+color:#51352b;
+line-height:1.15
+}
+#actualite .btn{
+background:#9e4e53;
+color:white
+}
+@media(max-width:760px){
+#actualite .featured-inner{
+grid-template-columns:1fr
+}
+#actualite .featured-photo{
+height:auto;
+min-height:0;
+max-height:none
+}
+#actualite .featured-copy{
+margin:-18px 14px 14px;
+padding:25px 15px
+}
+}
 <p style="letter-spacing:2px;font-size:12px;color:#946d5c">BELLA CAPTURE · UNE ATTENTION QUI RESTE</p>
 <h2 style="font-size:clamp(32px,5vw,58px);color:#6b453a;margin:15px 0">Offrez des souvenirs ♡</h2>
 <p style="max-width:590px;margin:auto;color:#725c53;line-height:1.7">Un sourire, un regard, un moment précieux… Offrez une séance photo à ceux que vous aimez.</p>
