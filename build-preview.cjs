@@ -197,7 +197,7 @@ animation:bcArrival .9s ease both;
 from{opacity:0;transform:translateY(15px)}
 to{opacity:1;transform:translateY(0)}
 }
-@media(max-width:850px){
+@media(max-width:600px){
 .wow-hero{
 display:flex;
 flex-direction:column;
