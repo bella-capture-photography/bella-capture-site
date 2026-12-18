@@ -110,6 +110,7 @@ if(!h.includes(mark))throw Error('Portfolio introuvable');
 h=h.replace('</head>',css+'</head>').replace(mark,gift+mark);
 
 h=h.replace('</body>',`<div style="text-align:center;padding:25px">${pages.map((x,i)=>`<a style="margin:8px;color:#40372e" href="/${x}.html">${labels[i]}</a>`).join(' ')}</div></body>`);
+h=h.replace(/(<div[^>]*class="wow-main"[^>]*>\s*)<img[^>]*>/i,'$1<img src="/file_00000000d3188210a3d350f8b0acccb8.png" alt="Portrait Bella Capture"/>');
 
 w('index.html',h);
 
