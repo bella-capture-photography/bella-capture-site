@@ -106,6 +106,23 @@ background:#694335
 @media(prefers-reduced-motion:reduce){
 .bc-gift{animation:none}
 }
+@media(max-width:760px){
+.wow-copy{
+width:100%;
+max-width:100%;
+min-width:0;
+padding-left:5%;
+padding-right:5%;
+}
+.wow-script{
+font-size:clamp(28px,12.5vw,76px)!important;
+white-space:nowrap;
+}
+.wow-kicker{
+white-space:normal;
+letter-spacing:2px;
+}
+}
 </style>`;
 const gift=`<section id="bons-cadeaux">
 <p style="font-size:12px;letter-spacing:2px">BELLA CAPTURE · UNE ATTENTION QUI RESTE</p>
