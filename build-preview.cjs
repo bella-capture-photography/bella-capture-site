@@ -239,6 +239,47 @@ letter-spacing:3px;
 animation:none;
 }
 }
+@media(min-width:601px){
+.wow-hero{
+grid-template-columns:minmax(0,38fr) minmax(0,62fr);
+padding:35px 4% 70px;
+}
+.wow-copy{
+width:calc(100% + 6vw);
+padding:clamp(16px,3vw,45px);
+}
+.wow-copy .wow-script{
+font-size:clamp(30px,5.8vw,100px)!important;
+}
+.wow-copy .wow-kicker,
+.wow-copy .wow-flourish{
+display:none;
+}
+.wow-copy .wow-subbrand:after{
+content:'';
+display:block;
+width:65px;
+height:1px;
+background:#c47d68;
+margin:20px 0;
+}
+.hero .wow-copy h1{
+font-size:clamp(18px,2.7vw,40px)!important;
+line-height:1.3!important;
+}
+.wow-copy p{
+font-size:clamp(12px,1.3vw,18px)!important;
+line-height:1.55!important;
+}
+.wow-button{
+padding:12px 20px;
+margin-top:12px;
+}
+.wow-photos{
+width:100%;
+aspect-ratio:1;
+}
+}
 </style>`;
 const gift=`<section id="bons-cadeaux">
 <p style="font-size:12px;letter-spacing:2px">BELLA CAPTURE · UNE ATTENTION QUI RESTE</p>
