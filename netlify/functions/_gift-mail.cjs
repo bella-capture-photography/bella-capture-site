@@ -44,7 +44,7 @@ g.giver+' vous offre une séance photo chez Bella Capture Photography.',
 'Valable jusqu’au : '+g.expiresAt,
 'Pour réserver votre séance : '+email,
 'Au plaisir de vous rencontrer,',
-'Sandra - Bella Capture Photography'
+'Bella Capture Photography'
 ].join('\n\n');
 
 if(role==='buyer'){
@@ -70,12 +70,11 @@ test?'Votre paiement de test est confirmé.':'Votre paiement est confirmé.',
 'Pour : '+g.recipient,
 'Valable jusqu’au : '+g.expiresAt,
 withGift?'Votre bon cadeau est en pièce jointe.':'Le bon cadeau est destiné au bénéficiaire choisi.',
-'Vos conditions générales de vente sont jointes.',
-'Contact : '+email,
+'Vos conditions générales de vente et nos coordonnées légales figurent dans le document joint.',
+'Au plaisir de vous rencontrer,',
 'Bella Capture Photography',
-'Sandra Gallet - EI',
-'SIRET : 97886896600018',
-'18 chemin Sagnier, 62170 Boisjean'
+'Contact : '+email,
+'SIRET : 97886896600018'
 ].join('\n\n');
 }
 
