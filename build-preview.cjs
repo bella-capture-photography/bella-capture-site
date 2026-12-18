@@ -149,7 +149,7 @@ if(!hero.test(h))
 throw Error('Photo principale introuvable');
 
 h=h.replace(hero,'$1<img src="/file_00000000d3188210a3d350f8b0acccb8.png" alt="Portrait Bella Capture"/>');
-
+h=h.replace("'Enfance':'8288'","'Enfance':'8429'");
 w('index.html',h);
 
 let a=r(s+'index.html')
